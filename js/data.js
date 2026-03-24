@@ -238,7 +238,7 @@ const DANCE_TRENDS = [
 const SCHOOL_INFO = [
   { icon: "🏫", text: "Scala Alphen aan den Rijn", sub: "Mavo-Havo afdeling" },
   { icon: "📍", text: "Koperslagerij 1, Alphen aan den Rijn", sub: "Gemeente Alphen aan den Rijn" },
-  { icon: "📚", text: "Mavo (VMBO-TL) + Havo", sub: "Jouw niveau: Mavo-Havo" },
+  { icon: "📚", text: "Havo", sub: "Advies: mavo-havo → start direct op havo! 💪" },
   { icon: "🎭", text: "Drama, Muziek & Dans vakken", sub: "Perfecte school voor jou!" },
   { icon: "🚲", text: "~10 min fietsen vanuit Alphen centrum", sub: "Of bus lijn 30 / 31" },
   { icon: "📞", text: "0172 – 480 480", sub: "Secretariaat Scala" }
@@ -303,8 +303,8 @@ const FUN_FACTS = [
   },
   {
     emoji: "🎭",
-    title: "Mavo-Havo feit",
-    text: "Na je mavo kun je doorstromen naar havo, en daarna naar het HBO. De wereld staat open voor jou! 🌟"
+    title: "Havo is top!",
+    text: "Je start meteen op havo! Na havo kun je naar het HBO of zelfs de universiteit. Jij gaat ver! 🌟"
   }
 ];
 

@@ -7,8 +7,7 @@ const SCHOOL_START  = new Date('2026-08-31T08:30:00');
 const YEAR_START    = new Date('2026-01-01');
 const WEATHER_LAT   = 52.1289;
 const WEATHER_LON   = 4.6567;
-const ALLORIGINS    = 'https://api.allorigins.win/get?url=';
-const CORSPROXY     = 'https://corsproxy.io/?';
+const RSS2JSON = 'https://api.rss2json.com/v1/api.json?rss_url=';
 
 // RSS feeds to load
 const RSS_MUSIC   = 'https://www.nu.nl/rss/muziek';
@@ -177,60 +176,32 @@ function renderWeather(data) {
 }
 
 /* ── RSS FEEDS ───────────────────────────────────────────── */
-function parseRSSXml(xmlText, limit) {
-  const parser = new DOMParser();
-  const xml    = parser.parseFromString(xmlText, 'text/xml');
-  const items  = Array.from(xml.querySelectorAll('item')).slice(0, limit);
-  if (!items.length) throw new Error('No items');
-  return items;
-}
-
-function renderRSSItems(items, targetId) {
-  const html = items.map((item, i) => {
-    const title   = item.querySelector('title')?.textContent?.trim() || 'Geen titel';
-    const link    = item.querySelector('link')?.textContent?.trim()  || '#';
-    const pub     = item.querySelector('pubDate')?.textContent?.trim() || '';
-    const date    = pub ? new Date(pub) : null;
-    const dateStr = date ? formatRSSDate(date) : '';
-    return `<a class="news-item" href="${link}" target="_blank" rel="noopener">
-      <div class="news-num">${i+1}</div>
-      <div class="news-content">
-        <div class="news-title">${escapeHtml(title)}</div>
-        ${dateStr ? `<div class="news-date">${dateStr}</div>` : ''}
-      </div>
-    </a>`;
-  }).join('');
-  $(targetId).innerHTML = html;
-}
-
 async function fetchRSS(rssUrl, targetId, limit = 6) {
-  // Try AllOrigins first, then corsproxy.io as fallback
-  const proxies = [
-    async () => {
-      const r = await fetch(ALLORIGINS + encodeURIComponent(rssUrl));
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
-      return parseRSSXml(j.contents, limit);
-    },
-    async () => {
-      const r = await fetch(CORSPROXY + encodeURIComponent(rssUrl));
-      if (!r.ok) throw new Error(r.status);
-      const text = await r.text();
-      return parseRSSXml(text, limit);
-    }
-  ];
+  const url = RSS2JSON + encodeURIComponent(rssUrl) + '&count=' + limit;
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(resp.status);
+    const data = await resp.json();
+    if (data.status !== 'ok' || !data.items?.length) throw new Error('no items');
 
-  for (const tryProxy of proxies) {
-    try {
-      const items = await tryProxy();
-      renderRSSItems(items, targetId);
-      return;
-    } catch(e) {
-      console.warn(`RSS proxy failed for ${rssUrl}:`, e);
-    }
+    const html = data.items.map((item, i) => {
+      const title   = item.title || 'Geen titel';
+      const link    = item.link  || '#';
+      const pub     = item.pubDate ? new Date(item.pubDate) : null;
+      const dateStr = pub ? formatRSSDate(pub) : '';
+      return `<a class="news-item" href="${escapeHtml(link)}" target="_blank" rel="noopener">
+        <div class="news-num">${i+1}</div>
+        <div class="news-content">
+          <div class="news-title">${escapeHtml(title)}</div>
+          ${dateStr ? `<div class="news-date">${dateStr}</div>` : ''}
+        </div>
+      </a>`;
+    }).join('');
+    $(targetId).innerHTML = html;
+  } catch(e) {
+    console.warn('RSS error:', e);
+    $(targetId).innerHTML = `<div class="rss-error">⚠️ Nieuws tijdelijk niet beschikbaar.</div>`;
   }
-
-  $(targetId).innerHTML = `<div class="rss-error">⚠️ Nieuws tijdelijk niet beschikbaar.</div>`;
 }
 
 function formatRSSDate(d) {
